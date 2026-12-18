@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farmer AI Assistant — Frontend Mockup</title>
+  <style>
+    :root {
+      --bg: #f4f7f2;
+      --card: #ffffff;
+      --ink: #17231a;
+      --muted: #55665a;
+      --accent: #2e7d32;
+      --accent-soft: #e8f5e9;
+      --border: #dce5dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    header img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    main {
+      max-width: 920px;
+      margin: 28px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    h2 { margin: 0 0 14px; font-size: 1rem; }
+    label { display: block; font-size: 0.85rem; margin: 12px 0 6px; color: var(--muted); }
+    select, textarea, input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      background: #fafafa;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .dropzone {
+      border: 1.5px dashed #9cb39d;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      background: var(--accent-soft);
+      margin-top: 6px;
+    }
+    #preview {
+      display: none;
+      max-width: 100%;
+      max-height: 200px;
+      margin: 12px auto 0;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+    button {
+      margin-top: 16px;
+      width: 100%;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(0.95); }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .result-box {
+      background: #f9fbf9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .note { margin-top: 12px; font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="images/logo.png" alt="Farmer AI Logo" onerror="this.style.display='none'" />
+    <div>
+      <h1>Farmer AI Assistant</h1>
+      <p>Crop disease check, advisory &amp; multilingual preview (UI mockup)</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Input</h2>
+      <label for="lang">Language</label>
+      <select id="lang">
+        <option value="English">English</option>
+        <option value="Hindi">Hindi</option>
+        <option value="Telugu">Telugu</option>
+      </select>
+
+      <label for="leaf">Upload Leaf Image</label>
+      <div class="dropzone">
+        <input id="leaf" type="file" accept="image/*" />
+        <img id="preview" alt="Uploaded leaf preview" />
+      </div>
+
+      <label for="query">Question / Symptoms</label>
+      <textarea id="query" placeholder="e.g., Yellow spots on tomato leaves after rain..."></textarea>
+
+      <button id="analyzeBtn" type="button">Analyze (Demo)</button>
+    </section>
+
+    <section class="card">
+      <h2>Output</h2>
+      <span class="badge" id="statusBadge">Sample Prediction</span>
+      <div class="result-box" id="output">Diagnosis: Early Blight (Demo)
+Confidence: 87%
+Suggested action: Remove affected lower leaves, avoid overhead watering, and consult a local agronomist for approved fungicide guidance.</div>
+      <p class="note">Frontend-only demo using placeholder data (no API keys or backend required).</p>
+    </section>
+  </main>
+
+  <script>
+    const leafInput = document.getElementById("leaf");
+    const preview = document.getElementById("preview");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const output = document.getElementById("output");
+    const statusBadge = document.getElementById("statusBadge");
+
+    leafInput.addEventListener("change", () => {
+      const file = leafInput.files[0];
+      if (!file) return;
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = "block";
+    });
+
+    analyzeBtn.addEventListener("click", () => {
+      const lang = document.getElementById("lang").value;
+      const query = document.getElementById("query").value.trim() || "Leaf sample submitted";
+      const fileName = leafInput.files[0]?.name || "none";
+      statusBadge.textContent = `Demo Output (${lang})`;
+      output.textContent =
+        `Image: ${fileName}\n` +
+        `Query: ${query}\n` +
+        `Diagnosis: Sample Leaf Stress (Offline Mock)\n` +
+        `Next step: Connect app_final.py or an inference API for real predictions.`;
+    });
+  </script>
+</body>
+</html>
